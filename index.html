@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的游戏大厅</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1f1c2c, #928dab);
+      color: white;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+
+    header p {
+      font-size: 18px;
+      opacity: 0.9;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+
+    .game-card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-6px);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .game-icon {
+      font-size: 44px;
+      margin-bottom: 14px;
+    }
+
+    .game-card h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .game-card p {
+      font-size: 14px;
+      line-height: 1.5;
+      opacity: 0.85;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      background: #ffd166;
+      color: #222;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: #ffbe3d;
+    }
+
+    .game-area {
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 20px;
+      padding: 28px;
+      min-height: 220px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .game-area h2 {
+      margin-bottom: 16px;
+    }
+
+    .placeholder {
+      opacity: 0.8;
+      line-height: 1.7;
+    }
+
+    .number-game {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .rps-game {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .memory-game {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .sudoku-game {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .number-game input {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      width: 160px;
+      margin-right: 8px;
+      font-size: 16px;
+    }
+
+    .number-game-panel {
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .number-rule {
+      margin-bottom: 16px;
+      line-height: 1.7;
+      opacity: 0.9;
+    }
+
+    .guess-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+
+    .number-stats {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .history-box {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.22);
+      min-height: 52px;
+      line-height: 1.6;
+      font-size: 14px;
+      opacity: 0.95;
+    }
+
+    .success-text {
+      color: #9ef01a;
+    }
+
+    .hint-text {
+      color: #ffd166;
+    }
+
+    .rps-game-panel {
+      max-width: 600px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .rps-rule {
+      margin-bottom: 18px;
+      line-height: 1.7;
+      opacity: 0.9;
+    }
+
+    .rps-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    .rps-choice {
+      font-size: 30px;
+      padding: 14px 24px;
+    }
+
+    .rps-battle {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    .rps-player-box {
+      min-width: 160px;
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .rps-player-box strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .rps-symbol {
+      font-size: 42px;
+    }
+
+    .rps-score {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      font-size: 14px;
+      opacity: 0.95;
+    }
+
+    .memory-game-panel {
+      max-width: 620px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .memory-rule {
+      margin-bottom: 18px;
+      line-height: 1.7;
+      opacity: 0.9;
+    }
+
+    .memory-stats {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      font-size: 14px;
+      opacity: 0.95;
+    }
+
+    .memory-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 420px;
+      margin: 0 auto 18px;
+    }
+
+    .memory-card {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .memory-card:hover {
+      transform: scale(1.04);
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .memory-card.flipped,
+    .memory-card.matched {
+      background: #ffd166;
+      color: #222;
+    }
+
+    .memory-card.matched {
+      opacity: 0.75;
+      cursor: default;
+    }
+
+    .sudoku-game-panel {
+      max-width: 640px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .sudoku-rule {
+      margin-bottom: 18px;
+      line-height: 1.7;
+      opacity: 0.9;
+    }
+
+    .sudoku-board {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      max-width: 420px;
+      margin: 0 auto 18px;
+      border: 3px solid #ffd166;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .sudoku-cell {
+      width: 100%;
+      aspect-ratio: 1;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.92);
+      color: #222;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      outline: none;
+    }
+
+    .sudoku-cell:nth-child(3n) {
+      border-right: 3px solid #ffd166;
+    }
+
+    .sudoku-cell:nth-child(6n) {
+      border-right: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .sudoku-cell:nth-child(n+13):nth-child(-n+18),
+    .sudoku-cell:nth-child(n+31):nth-child(-n+36) {
+      border-bottom: 3px solid #ffd166;
+    }
+
+    .sudoku-cell.fixed {
+      background: #ffd166;
+      color: #222;
+      cursor: not-allowed;
+    }
+
+    .sudoku-cell.wrong {
+      background: #ff8fab;
+    }
+
+    .sudoku-cell.correct {
+      background: #b7e4c7;
+    }
+
+    .sudoku-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎮 我的游戏大厅</h1>
+      <p>欢迎来到游戏菜单！选择一个游戏开始玩吧。</p>
+    </header>
+
+    <section class="game-grid">
+      <div class="game-card">
+        <div class="game-icon">📜</div>
+        <h2>猜数字</h2>
+        <p>系统会随机生成一个 1 到 100 的数字，你需要猜出它。</p>
+        <button onclick="startNumberGame()">开始游戏</button>
+      </div>
+
+      <div class="game-card">
+        <div class="game-icon">✊</div>
+        <h2>石头剪刀布</h2>
+        <p>经典小游戏，和电脑比一比谁更幸运。</p>
+        <button onclick="startRpsGame()">开始游戏</button>
+      </div>
+
+      <div class="game-card">
+        <div class="game-icon">🧠</div>
+        <h2>记忆翻牌</h2>
+        <p>考验你的记忆力，找到所有相同的卡牌。</p>
+        <button onclick="startMemoryGame()">开始游戏</button>
+      </div>
+
+      <div class="game-card">
+        <div class="game-icon">🔢</div>
+        <h2>数独</h2>
+        <p>根据已有数字推理填空，完成 6×6 数独棋盘。</p>
+        <button onclick="startSudokuGame()">开始游戏</button>
+      </div>
+    </section>
+
+    <section class="game-area" id="gameArea">
+      <h2>游戏显示区</h2>
+      <p class="placeholder">请选择上方的一个游戏。这里会显示具体游戏内容。</p>
+
+      <div class="number-game" id="numberGame">
+        <div class="number-game-panel">
+          <p class="number-rule">规则：系统会随机生成一个 1 到 100 的整数。你每次输入一个数字，系统会提示你“太大了”或“太小了”，直到你猜中为止。</p>
+
+          <div class="guess-row">
+            <input type="number" id="guessInput" min="1" max="100" placeholder="输入 1-100" />
+            <button id="guessButton" onclick="checkGuess()">提交</button>
+            <button onclick="resetNumberGame()">重新开始</button>
+          </div>
+
+          <div class="number-stats">
+            <span id="guessCountText">已猜次数：0</span>
+            <span id="lastGuessText">上一次猜测：暂无</span>
+          </div>
+
+          <div class="result" id="numberResult">游戏已开始，请输入你的第一个数字。</div>
+          <div class="history-box" id="guessHistory">猜测记录：暂无</div>
+        </div>
+      </div>
+
+      <div class="rps-game" id="rpsGame">
+        <div class="rps-game-panel">
+          <p class="rps-rule">规则：请选择石头、剪刀或布。石头赢剪刀，剪刀赢布，布赢石头。每一局都会记录比分。</p>
+
+          <div class="rps-buttons">
+            <button class="rps-choice" onclick="playRps('石头')">✊ 石头</button>
+            <button class="rps-choice" onclick="playRps('剪刀')">✌️ 剪刀</button>
+            <button class="rps-choice" onclick="playRps('布')">✋ 布</button>
+          </div>
+
+          <div class="rps-battle">
+            <div class="rps-player-box">
+              <strong>你的选择</strong>
+              <div class="rps-symbol" id="userRpsChoice">❔</div>
+            </div>
+            <div class="rps-player-box">
+              <strong>电脑选择</strong>
+              <div class="rps-symbol" id="computerRpsChoice">❔</div>
+            </div>
+          </div>
+
+          <div class="result hint-text" id="rpsResult">请选择一个手势开始第一局。</div>
+
+          <div class="rps-score">
+            <span id="userScoreText">你赢：0</span>
+            <span id="computerScoreText">电脑赢：0</span>
+            <span id="drawScoreText">平局：0</span>
+          </div>
+
+          <br />
+          <button onclick="resetRpsGame()">重置比分</button>
+        </div>
+      </div>
+
+      <div class="memory-game" id="memoryGame">
+        <div class="memory-game-panel">
+          <p class="memory-rule">规则：点击卡牌进行翻牌。每次翻开两张，如果图案相同就配对成功；如果不同，卡牌会自动盖回去。找到全部配对即获胜。</p>
+
+          <div class="memory-stats">
+            <span id="memoryMoveText">步数：0</span>
+            <span id="memoryMatchText">已配对：0 / 8</span>
+          </div>
+
+          <div class="memory-board" id="memoryBoard"></div>
+
+          <div class="result hint-text" id="memoryResult">点击任意卡牌开始游戏。</div>
+          <br />
+          <button onclick="resetMemoryGame()">重新开始</button>
+        </div>
+      </div>
+
+      <div class="sudoku-game" id="sudokuGame">
+        <div class="sudoku-game-panel">
+          <p class="sudoku-rule">规则：这是 6×6 数独。每一行、每一列、每个 2×3 宫格都必须填入 1 到 6，且不能重复。</p>
+
+          <div class="sudoku-board" id="sudokuBoard"></div>
+
+          <div class="result hint-text" id="sudokuResult">请填写空格，然后点击“检查答案”。</div>
+
+          <div class="sudoku-buttons">
+            <button onclick="checkSudoku()">检查答案</button>
+            <button onclick="resetSudokuGame()">重新开始</button>
+            <button onclick="showSudokuAnswer()">显示答案</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let secretNumber = 0;
+    let guessCount = 0;
+    let guessHistory = [];
+
+    let userScore = 0;
+    let computerScore = 0;
+    let drawScore = 0;
+
+    let memoryCards = [];
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let memoryMoves = 0;
+    let memoryLocked = false;
+
+    const sudokuSolution = [
+      [1, 2, 3, 4, 5, 6],
+      [4, 5, 6, 1, 2, 3],
+      [2, 3, 4, 5, 6, 1],
+      [5, 6, 1, 2, 3, 4],
+      [3, 4, 5, 6, 1, 2],
+      [6, 1, 2, 3, 4, 5]
+    ];
+
+    const sudokuPuzzle = [
+      [1, 0, 3, 0, 5, 0],
+      [0, 5, 0, 1, 0, 3],
+      [2, 0, 4, 0, 6, 0],
+      [0, 6, 0, 2, 0, 4],
+      [3, 0, 5, 0, 1, 0],
+      [0, 1, 0, 3, 0, 5]
+    ];
+
+    function startNumberGame() {
+      secretNumber = Math.floor(Math.random() * 100) + 1;
+      guessCount = 0;
+      guessHistory = [];
+
+      document.getElementById('gameArea').querySelector('h2').textContent = '🔢 猜数字游戏';
+      document.querySelector('.placeholder').style.display = 'none';
+      document.getElementById('numberGame').style.display = 'block';
+      document.getElementById('rpsGame').style.display = 'none';
+      document.getElementById('memoryGame').style.display = 'none';
+      document.getElementById('sudokuGame').style.display = 'none';
+      document.getElementById('guessInput').value = '';
+      document.getElementById('guessInput').disabled = false;
+      document.getElementById('guessButton').disabled = false;
+      document.getElementById('numberResult').textContent = '游戏已开始，请输入你的第一个数字。';
+      document.getElementById('numberResult').className = 'result hint-text';
+      document.getElementById('guessCountText').textContent = '已猜次数：0';
+      document.getElementById('lastGuessText').textContent = '上一次猜测：暂无';
+      document.getElementById('guessHistory').textContent = '猜测记录：暂无';
+      document.getElementById('guessInput').focus();
+    }
+
+    function checkGuess() {
+      const input = document.getElementById('guessInput');
+      const result = document.getElementById('numberResult');
+      const userGuess = Number(input.value);
+
+      if (!Number.isInteger(userGuess) || userGuess < 1 || userGuess > 100) {
+        result.textContent = '请输入 1 到 100 之间的整数。';
+        result.className = 'result hint-text';
+        input.value = '';
+        input.focus();
+        return;
+      }
+
+      guessCount++;
+      guessHistory.push(userGuess);
+
+      document.getElementById('guessCountText').textContent = `已猜次数：${guessCount}`;
+      document.getElementById('lastGuessText').textContent = `上一次猜测：${userGuess}`;
+      document.getElementById('guessHistory').textContent = `猜测记录：${guessHistory.join('、')}`;
+
+      if (userGuess === secretNumber) {
+        result.textContent = `恭喜你猜对了！答案是 ${secretNumber}，你一共猜了 ${guessCount} 次。`;
+        result.className = 'result success-text';
+        input.disabled = true;
+        document.getElementById('guessButton').disabled = true;
+      } else if (userGuess > secretNumber) {
+        result.textContent = '太大了，再小一点！';
+        result.className = 'result hint-text';
+      } else {
+        result.textContent = '太小了，再大一点！';
+        result.className = 'result hint-text';
+      }
+
+      input.value = '';
+      input.focus();
+    }
+
+    function resetNumberGame() {
+      startNumberGame();
+    }
+
+    function startRpsGame() {
+      document.getElementById('gameArea').querySelector('h2').textContent = '✊ 石头剪刀布';
+      document.querySelector('.placeholder').style.display = 'none';
+      document.getElementById('numberGame').style.display = 'none';
+      document.getElementById('rpsGame').style.display = 'block';
+      document.getElementById('memoryGame').style.display = 'none';
+      document.getElementById('sudokuGame').style.display = 'none';
+    }
+
+    function playRps(userChoice) {
+      const choices = ['石头', '剪刀', '布'];
+      const computerChoice = choices[Math.floor(Math.random() * choices.length)];
+
+      document.getElementById('userRpsChoice').textContent = getRpsIcon(userChoice);
+      document.getElementById('computerRpsChoice').textContent = getRpsIcon(computerChoice);
+
+      let resultText = '';
+
+      if (userChoice === computerChoice) {
+        drawScore++;
+        resultText = `平局！你和电脑都出了${userChoice}。`;
+      } else if (
+        (userChoice === '石头' && computerChoice === '剪刀') ||
+        (userChoice === '剪刀' && computerChoice === '布') ||
+        (userChoice === '布' && computerChoice === '石头')
+      ) {
+        userScore++;
+        resultText = `你赢了！${userChoice} 赢 ${computerChoice}。`;
+      } else {
+        computerScore++;
+        resultText = `你输了！${computerChoice} 赢 ${userChoice}。`;
+      }
+
+      document.getElementById('rpsResult').textContent = resultText;
+      document.getElementById('userScoreText').textContent = `你赢：${userScore}`;
+      document.getElementById('computerScoreText').textContent = `电脑赢：${computerScore}`;
+      document.getElementById('drawScoreText').textContent = `平局：${drawScore}`;
+    }
+
+    function getRpsIcon(choice) {
+      if (choice === '石头') {
+        return '✊';
+      }
+      if (choice === '剪刀') {
+        return '✌️';
+      }
+      return '✋';
+    }
+
+    function resetRpsGame() {
+      userScore = 0;
+      computerScore = 0;
+      drawScore = 0;
+
+      document.getElementById('userRpsChoice').textContent = '❔';
+      document.getElementById('computerRpsChoice').textContent = '❔';
+      document.getElementById('rpsResult').textContent = '比分已重置，请选择一个手势开始新一局。';
+      document.getElementById('userScoreText').textContent = '你赢：0';
+      document.getElementById('computerScoreText').textContent = '电脑赢：0';
+      document.getElementById('drawScoreText').textContent = '平局：0';
+    }
+
+    function startMemoryGame() {
+      document.getElementById('gameArea').querySelector('h2').textContent = '🧠 记忆翻牌';
+      document.querySelector('.placeholder').style.display = 'none';
+      document.getElementById('numberGame').style.display = 'none';
+      document.getElementById('rpsGame').style.display = 'none';
+      document.getElementById('memoryGame').style.display = 'block';
+      document.getElementById('sudokuGame').style.display = 'none';
+      resetMemoryGame();
+    }
+
+    function resetMemoryGame() {
+      const icons = ['🍎', '🍌', '🍇', '🍓', '🍒', '🍋', '🥝', '🍉'];
+      memoryCards = shuffleArray([...icons, ...icons]);
+      flippedCards = [];
+      matchedPairs = 0;
+      memoryMoves = 0;
+      memoryLocked = false;
+
+      document.getElementById('memoryMoveText').textContent = '步数：0';
+      document.getElementById('memoryMatchText').textContent = '已配对：0 / 8';
+      document.getElementById('memoryResult').textContent = '点击任意卡牌开始游戏。';
+      document.getElementById('memoryResult').className = 'result hint-text';
+
+      const board = document.getElementById('memoryBoard');
+      board.innerHTML = '';
+
+      memoryCards.forEach(function(icon, index) {
+        const card = document.createElement('div');
+        card.className = 'memory-card';
+        card.dataset.index = index;
+        card.dataset.icon = icon;
+        card.textContent = '❔';
+        card.onclick = function() {
+          flipMemoryCard(card);
+        };
+        board.appendChild(card);
+      });
+    }
+
+    function flipMemoryCard(card) {
+      if (memoryLocked || card.classList.contains('flipped') || card.classList.contains('matched')) {
+        return;
+      }
+
+      card.classList.add('flipped');
+      card.textContent = card.dataset.icon;
+      flippedCards.push(card);
+
+      if (flippedCards.length === 2) {
+        memoryMoves++;
+        document.getElementById('memoryMoveText').textContent = `步数：${memoryMoves}`;
+        checkMemoryMatch();
+      }
+    }
+
+    function checkMemoryMatch() {
+      const firstCard = flippedCards[0];
+      const secondCard = flippedCards[1];
+
+      if (firstCard.dataset.icon === secondCard.dataset.icon) {
+        firstCard.classList.add('matched');
+        secondCard.classList.add('matched');
+        flippedCards = [];
+        matchedPairs++;
+
+        document.getElementById('memoryMatchText').textContent = `已配对：${matchedPairs} / 8`;
+        document.getElementById('memoryResult').textContent = '配对成功！继续找下一组。';
+
+        if (matchedPairs === 8) {
+          document.getElementById('memoryResult').textContent = `恭喜你完成全部配对！总步数：${memoryMoves}`;
+          document.getElementById('memoryResult').className = 'result success-text';
+        }
+      } else {
+        memoryLocked = true;
+        document.getElementById('memoryResult').textContent = '这两张不一样，记住它们的位置。';
+
+        setTimeout(function() {
+          firstCard.classList.remove('flipped');
+          secondCard.classList.remove('flipped');
+          firstCard.textContent = '❔';
+          secondCard.textContent = '❔';
+          flippedCards = [];
+          memoryLocked = false;
+        }, 800);
+      }
+    }
+
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+      }
+      return array;
+    }
+
+    function startSudokuGame() {
+      document.getElementById('gameArea').querySelector('h2').textContent = '🔢 6×6 数独';
+      document.querySelector('.placeholder').style.display = 'none';
+      document.getElementById('numberGame').style.display = 'none';
+      document.getElementById('rpsGame').style.display = 'none';
+      document.getElementById('memoryGame').style.display = 'none';
+      document.getElementById('sudokuGame').style.display = 'block';
+      resetSudokuGame();
+    }
+
+    function resetSudokuGame() {
+      const board = document.getElementById('sudokuBoard');
+      board.innerHTML = '';
+
+      for (let row = 0; row < 6; row++) {
+        for (let col = 0; col < 6; col++) {
+          const cell = document.createElement('input');
+          cell.className = 'sudoku-cell';
+          cell.type = 'text';
+          cell.maxLength = 1;
+          cell.dataset.row = row;
+          cell.dataset.col = col;
+
+          if (sudokuPuzzle[row][col] !== 0) {
+            cell.value = sudokuPuzzle[row][col];
+            cell.disabled = true;
+            cell.classList.add('fixed');
+          } else {
+            cell.value = '';
+            cell.addEventListener('input', function() {
+              cell.value = cell.value.replace(/[^1-6]/g, '');
+              cell.classList.remove('wrong', 'correct');
+            });
+          }
+
+          board.appendChild(cell);
+        }
+      }
+
+      document.getElementById('sudokuResult').textContent = '请填写空格，然后点击“检查答案”。';
+      document.getElementById('sudokuResult').className = 'result hint-text';
+    }
+
+    function checkSudoku() {
+      const cells = document.querySelectorAll('.sudoku-cell');
+      let hasEmpty = false;
+      let hasWrong = false;
+
+      cells.forEach(function(cell) {
+        const row = Number(cell.dataset.row);
+        const col = Number(cell.dataset.col);
+        const correctValue = String(sudokuSolution[row][col]);
+
+        if (cell.disabled) {
+          return;
+        }
+
+        cell.classList.remove('wrong', 'correct');
+
+        if (cell.value === '') {
+          hasEmpty = true;
+        } else if (cell.value !== correctValue) {
+          hasWrong = true;
+          cell.classList.add('wrong');
+        } else {
+          cell.classList.add('correct');
+        }
+      });
+
+      if (hasWrong) {
+        document.getElementById('sudokuResult').textContent = '有些数字不正确，红色格子需要修改。';
+        document.getElementById('sudokuResult').className = 'result hint-text';
+      } else if (hasEmpty) {
+        document.getElementById('sudokuResult').textContent = '目前没有错误，但还有空格没有填写。';
+        document.getElementById('sudokuResult').className = 'result hint-text';
+      } else {
+        document.getElementById('sudokuResult').textContent = '恭喜你完成 6×6 数独！';
+        document.getElementById('sudokuResult').className = 'result success-text';
+      }
+    }
+
+    function showSudokuAnswer() {
+      const cells = document.querySelectorAll('.sudoku-cell');
+
+      cells.forEach(function(cell) {
+        const row = Number(cell.dataset.row);
+        const col = Number(cell.dataset.col);
+        cell.value = sudokuSolution[row][col];
+        cell.classList.remove('wrong');
+        cell.classList.add('correct');
+      });
+
+      document.getElementById('sudokuResult').textContent = '答案已显示。你也可以点击“重新开始”再挑战一次。';
+      document.getElementById('sudokuResult').className = 'result success-text';
+    }
+
+    document.addEventListener('keydown', function(event) {
+      const numberGame = document.getElementById('numberGame');
+      const input = document.getElementById('guessInput');
+
+      if (numberGame.style.display === 'block' && event.key === 'Enter' && !input.disabled) {
+        checkGuess();
+      }
+    });
+
+    function showComingSoon(gameName) {
+      document.getElementById('gameArea').querySelector('h2').textContent = gameName;
+      document.querySelector('.placeholder').style.display = 'block';
+      document.querySelector('.placeholder').textContent = `${gameName} 还没有完成，后面可以继续添加。`;
+      document.getElementById('numberGame').style.display = 'none';
+      document.getElementById('rpsGame').style.display = 'none';
+      document.getElementById('memoryGame').style.display = 'none';
+      document.getElementById('sudokuGame').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
