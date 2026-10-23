@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#ece9e2" />
+    <meta
+      name="description"
+      content="城市打烊之后，你想留住哪一盏灯？一段两分钟的夜间散步，七次选择，找到你的未眠之地。"
+    />
+    <title>未眠街 · 城市打烊之后</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <a class="brand" href="./" aria-label="未眠街首页"
+          ><span class="brand-icon">◒</span> 未眠街<span class="brand-en"
+            >AFTER HOURS</span
+          ></a
+        ><button class="text-button" id="about">
+          关于这次散步 <span>↗</span>
+        </button>
+      </header>
+      <main id="app"></main>
+      <footer>
+        <span>给那些，还不想结束的夜晚。</span
+        ><span>一场关于选择的微型实验 <i>·</i> VOL. 001</span>
+      </footer>
+    </div>
+    <dialog id="about-dialog">
+      <button class="close text-button" aria-label="关闭">关闭 ×</button>
+      <p class="eyebrow">A SMALL NOTE</p>
+      <h2>先散步，再认识自己。</h2>
+      <p>
+        未眠街是一份原创互动叙事原型。你的选择会影响四种结局，但它不是经过验证的心理量表，也不会替你定义人格。
+      </p>
+      <p>
+        答案只在当前页面中计算，不上传、不保存。你随时可以回头，或重新开始。
+      </p>
+      <p class="muted">七个选择，约两分钟。愿你在这里，有片刻自己的时间。</p>
+    </dialog>
+    <div class="toast" role="status" id="toast"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
